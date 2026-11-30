@@ -137,7 +137,7 @@ python -m http.server 8766
 - **Default view:** 9%.
 - **Bars:** ranked bars of seven budget lines (light blue), plus one bar for the extra cost of higher care wages (teal), which moves into its rank as the benchmark changes. A dashed teal line at the extra cost runs down the chart, so every bar can be read against it.
 - **Hover, tap or keyboard focus:** shows the line's value and the extra cost as a multiple, or a percentage, of it.
-- **Data:** the same lines as the static budget-lines chart and `14_wage_uplift.py`. The Social Care Grant and the Market Sustainability and Improvement Fund are 2025/26 grants. The other five are 2025/26 net revenue spending by the 151 councils with adult social care duties, using 2024/25 where a council has not yet reported.
+- **Data:** the same lines as the static budget-lines chart and `14_wage_uplift.py`. The Market Sustainability and Improvement Fund is a 2025/26 grant (the Social Care Grant was replaced by general-fund housing on 30 Nov 2026). The other six are 2025/26 net revenue spending by the 151 councils with adult social care duties, using 2024/25 where a council has not yet reported.
 - **Design decisions:**
   - The x-axis is fixed at £0–6bn across benchmarks.
   - On phones the labels and values sit above full-width bars.
