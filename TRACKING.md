@@ -59,8 +59,7 @@ Events go to the parent page through `shared/cgd-embed.js` as `cgd_analytics` me
 | Event | action_type | action_label | action_value | Fires on |
 |---|---|---|---|---|
 | `interactive_view` | – | – | – | First load (once) |
-| `interactive_engagement` | `view_control` | `breakeven_case` | `cautious`, `central` or `generous` | "Assumptions" toggle |
-| `interactive_engagement` | `view_control` | `breakeven_counterfactual` | `1`, `0.5` or `0` | "Without international workers, care posts would be" toggle |
+| `interactive_engagement` | `view_control` | `breakeven_case` | `cautious`, `central` or `generous` | "Other assumptions" toggle |
 | `interactive_engagement` | `view_control` | `fullscreen` | – | Fullscreen button |
 
 Not tracked: hover, tooltips, focus, scroll or resize.

@@ -15,26 +15,30 @@
   .key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.2px;color:var(--cgd-dark-gray);align-items:center}
   .key span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
   .key i{display:inline-block;width:14px;height:9px;border-radius:2px}
-  .key span.wrap{white-space:normal}
+  .key i.line{flex:0 0 14px;height:0;border-radius:0;border-top:2.4px solid var(--cgd-teal)}
   .key i.dash{flex:0 0 14px;height:0;border-radius:0;border-top:1.6px dashed var(--cgd-teal-black)}
   .panel-title{white-space:normal}
+  .panel-header{grid-template-columns:minmax(0,1fr)}   /* key below the title: the title is a full sentence */
 
   .chart{width:100%}
-  .area.wage{fill:var(--cgd-light-teal)}
-  .mac-line{stroke:var(--cgd-teal-black);stroke-width:1.6;stroke-dasharray:6 4}
+  .band{fill:var(--cgd-light-teal);opacity:.22}
+  .key i.bandkey{background:var(--cgd-light-teal);opacity:.35}
+  .band-label{fill:var(--cgd-teal-black);font-size:10px}
+  .zero-line{stroke:var(--cgd-teal-black);stroke-width:1.2}
+  .mac-line{stroke:var(--cgd-teal-black);stroke-width:1.4;stroke-dasharray:6 4}
   .mac-label{fill:var(--cgd-teal-black);font-size:10.5px}
-  .be-line{stroke:var(--cgd-teal-black);stroke-width:1}
+  .case-line{fill:none;stroke:var(--cgd-teal);stroke-width:2.6}
   .be-dot{fill:#fff;stroke:var(--cgd-teal-black);stroke-width:2}
   .be-label{fill:var(--cgd-teal-black);font-size:11px;font-weight:600}
-  .be-pill{fill:#fff;opacity:.92}
-  .stay-line{stroke:var(--cgd-dark-gray);stroke-width:1;stroke-dasharray:2 3}
-  .stay-label{fill:var(--cgd-dark-gray);font-size:10px}
-  .stay-pill{fill:#fff;opacity:.85}
+  .side-label{fill:var(--cgd-teal-black);font-size:10.5px}
+  .assume-dot{fill:var(--cgd-teal);stroke:#fff;stroke-width:1.5}
+  .pill{fill:#fff;opacity:.9}
   .axis-title{fill:var(--cgd-dark-gray);font-size:10.5px}
   .focus-dot{fill:#fff;stroke:var(--cgd-teal-black);stroke-width:1.5}
-  .short{display:none}
+  .focus-line{stroke:var(--cgd-dark-gray);stroke-width:1;stroke-dasharray:2 3}
   .hit{fill:transparent}
   .hit:focus{outline:none}
+  svg :focus{outline:none}
 
   #notes{font-size:9.6px;line-height:1.3;margin-top:8px;padding-top:6px}
   #notes a{color:var(--cgd-teal);text-decoration:underline;text-underline-offset:1px}
@@ -43,8 +47,6 @@
     #controls{grid-template-columns:minmax(0,1fr)}
     .panel-header{grid-template-columns:minmax(0,1fr)}
     #controls .segmented button{font-size:12px}
-    .full{display:none}
-    .short{display:inline}
   }
 </style>
 </head>
@@ -53,7 +55,7 @@
   <div class="header-row">
     <div class="title-block">
       <h1 id="vizTitle">The saving on the care wage bill could exceed care workers' estimated fiscal costs</h1>
-      <p class="viz-sub">Cumulative saving per care worker from councils not having to raise care pay to recruit domestic workers in their place, against the MAC's estimate of their net lifetime cost, in present value at 2022/23 prices</p>
+      <p class="viz-sub">Net lifetime fiscal impact of the care workers due to settle in 2026–30, counting councils' saving from not having to raise care pay, by how readily higher pay draws in domestic workers, in present value at 2022/23 prices</p>
     </div>
     <button class="fullscreen-btn" id="fullscreenBtn" type="button" aria-label="View fullscreen" data-tip="View fullscreen">
       <svg class="icon-expand" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -65,9 +67,9 @@
     <div class="control-group">
       <div class="control-label" id="caseLabel">Assumptions</div>
       <div class="segmented" id="caseToggle" role="group" aria-labelledby="caseLabel">
-        <button type="button" data-case="cautious" aria-pressed="false" data-tip="Smallest rise in care labour costs needed to replace them (9%), more recruits from out of work, more leaving care after settlement">Cautious</button>
-        <button type="button" data-case="central" aria-pressed="true" data-tip="A 15% rise in care labour costs needed to replace them, and mid-range values for every other assumption">Central</button>
-        <button type="button" data-case="generous" aria-pressed="false" data-tip="A 20% rise in care labour costs needed to replace them, few recruits from out of work, fewer leaving care after settlement">Generous</button>
+        <button type="button" data-case="cautious" aria-pressed="false" data-tip="More recruits drawn from out of work, more leaving care after settlement">Cautious</button>
+        <button type="button" data-case="central" aria-pressed="true" data-tip="Mid-range values for every assumption">Central</button>
+        <button type="button" data-case="generous" aria-pressed="false" data-tip="Fewer recruits drawn from out of work, fewer leaving care after settlement">Generous</button>
       </div>
     </div>
   </div>
@@ -76,8 +78,9 @@
     <div class="panel-header">
       <h2 class="panel-title" id="panelTitle"></h2>
       <div class="key" aria-hidden="true">
-        <span><i style="background:var(--cgd-light-teal)"></i>Lower care wage bill (net)</span>
-        <span class="wrap"><i class="dash"></i>MAC estimate of net lifetime cost per care worker, including dependants</span>
+        <span><i class="line"></i>Net fiscal impact, including the saving</span>
+        <span><i class="dash"></i>MAC estimate of net lifetime cost</span>
+        <span><i class="bandkey"></i>Previous UK estimates</span>
       </div>
     </div>
     <div class="chart-area"><div class="chart" id="chart"></div></div>
@@ -88,23 +91,26 @@
 
 <script src="shared/dom.js?v=20261109d"></script>
 <script src="shared/chart-core.js?v=20261109d"></script>
-<script src="data/fiscal-breakeven-data.js?v=20261111a"></script>
+<script src="data/fiscal-breakeven-data.js?v=20261201b"></script>
 <script>
 (() => {
   'use strict';
   const { element, svgEl } = window.CGDDom;
   const { observeInlineSize, createSvg } = window.CGDCore;
   const D = window.CARE_FISCAL_BREAKEVEN;
-  const r = D.r, g = D.g, defl = D.defl, M = D.mac;
-  const rho = (1 + g) / (1 + r);
-  const XMAX = 15, YMAX = 300000;           // fixed across every state so the picture only moves when the assumptions do; nothing is clipped
-  const SERIES = [{ key: 'wage', label: 'Lower care wage bill (net)' }];
+  // Axes held fixed across the three sets of assumptions, so a line only moves when the assumptions do.
+  const XMIN = 0.5, XMAX = 4, YMIN = -10, YMAX = 20;
 
   const nf0 = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
   const nf1 = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const nf1t = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });   // trims a trailing .0
-  const gbp = v => '£' + nf0.format(Math.round(v / 100) * 100);
-  const kfmt = v => v === 0 ? '0' : '£' + nf0.format(v / 1000) + 'k';
+  const nf2 = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const nfe = v => nf2.format(v).replace(/0$/, '');            // 1.60 -> 1.6, 1.07 stays
+  const bn = v => (v < 0 ? '−' : v > 0 ? '+' : '') + '£' + nf1.format(Math.abs(v)) + 'bn';
+  const bnAbs = v => '£' + nf1.format(v) + 'bn';
+
+  // Net impact (£bn) is linear in the rise in care labour costs u; u follows from the elasticity.
+  const rise = (c, eps) => 100 * (Math.pow(1 + c.d, 1 / eps) - 1);
+  const net = (c, eps) => c.a + c.b * rise(c, eps);
 
   let state = Object.freeze({ case: 'central' });
   const setState = patch => { state = Object.freeze({ ...state, ...patch }); render(); };
@@ -114,36 +120,22 @@
     window.CGDTracking?.engagement('view_control', 'breakeven_case', b.dataset.case);
   });
 
-  /* Annual saving per care worker for the current case, net of the recruits' offset. */
-  function annual() {
-    const c = D.cases[state.case];
-    return { wage: c.wage + c.recruits };
-  }
-  // PV, in 2022/23 prices, of £1 a year in 2025/26 prices for t years, growing at g in real terms and discounted at r:
-  // the basis of the MAC's estimate.
-  const pvFactor = t => defl * (1 - Math.pow(rho, t)) / (r - g);
-  function breakEven(s) {
-    const x = M * (r - g) / (s * defl);
-    return s > 0 && x < 1 ? Math.log(1 - x) / Math.log(rho) : Infinity;
-  }
-
   /* ---- Tooltip ---- */
   const tooltip = document.getElementById('tooltip');
-  function tipFor(t) {
-    const a = annual(), c = D.cases[state.case], k = pvFactor(t);
+  function tipFor(eps) {
+    const c = D.cases[state.case], n = net(c, eps), v = n + D.mac;
     const grid = element('div', { className: 'tooltip-grid' });
-    const row = (lab, v) => grid.append(element('span', { text: lab }), element('b', { text: v }));
-    let tot = 0;
-    SERIES.slice().reverse().forEach(s => { const v = a[s.key] * k; tot += v; if (a[s.key]) row(s.label, gbp(v)); });
-    row('of which recruits’ tax and benefits forgone', '−' + gbp(-c.recruits * k));
-    row('Total', gbp(tot));
-    row('Share of the MAC’s cost', nf0.format(100 * tot / M) + '%');
-    return [element('strong', { text: `After ${t} year${t === 1 ? '' : 's'} of care work` }), grid];
+    const row = (lab, val) => grid.append(element('span', { text: lab }), element('b', { text: val }));
+    row('Rise in care pay needed', nf1.format(rise(c, eps)) + '%');
+    row('Saving on the care wage bill', bnAbs(v));
+    row('Share of the MAC’s cost', nf0.format(100 * v / D.mac) + '%');
+    row('Net fiscal impact', bn(n));
+    return [element('strong', { text: `${nfe(eps)}% more workers for each 1% pay rise` }), grid];
   }
-  function showTip(t, x, y) {
+  function showTip(eps, x, y) {
     const host = document.fullscreenElement || document.getElementById('vizRoot');
     if (tooltip.parentNode !== host) host.append(tooltip);
-    tooltip.replaceChildren(...tipFor(t));
+    tooltip.replaceChildren(...tipFor(eps));
     tooltip.hidden = false;
     const pad = 8, box = tooltip.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
     let l = x + 14, tp = y + 14;
@@ -152,8 +144,8 @@
     tooltip.style.left = Math.max(pad, Math.min(l, vw - box.width - pad)) + 'px';
     tooltip.style.top = Math.max(pad, Math.min(tp, vh - box.height - pad)) + 'px';
   }
-  let cursor = null;
-  const hideTip = () => { tooltip.hidden = true; if (cursor) cursor.setAttribute('visibility', 'hidden'); };
+  let focusEls = [];
+  const hideTip = () => { tooltip.hidden = true; focusEls.forEach(el => el.setAttribute('visibility', 'hidden')); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
   document.addEventListener('scroll', hideTip, true);
 
@@ -164,129 +156,125 @@
     lastWidth = width;
     const compact = width < 520;
     const height = compact ? 300 : 340;
-    const m = { top: 14, right: 12, bottom: 34, left: 44 };
+    const m = { top: 14, right: 14, bottom: 36, left: 46 };
     const pw = width - m.left - m.right, ph = height - m.top - m.bottom;
-    const x = t => m.left + t / XMAX * pw;
-    const y = v => m.top + ph - Math.min(v, YMAX) / YMAX * ph;
-    const a = annual(), s = Object.values(a).reduce((p, v) => p + v, 0), be = breakEven(s);
-    const exp = D.cases[state.case].expectedYears;
+    const x = e => m.left + (e - XMIN) / (XMAX - XMIN) * pw;
+    const y = v => m.top + (YMAX - Math.max(YMIN, Math.min(YMAX, v))) / (YMAX - YMIN) * ph;
+    const c = D.cases[state.case];
     const svg = createSvg(wrap, width, height,
-      `Area chart: cumulative saving per care worker against the MAC's net lifetime cost of ${gbp(M)}; ` +
-      (isFinite(be) ? `net fiscally positive after ${nf1.format(be)} years` : 'never net fiscally positive'));
-    // A soft rounded background behind a label that sits over the coloured areas.
-    const pill = (t, cls) => {
-      const b = t.getBBox();
-      t.before(svgEl('rect', { class: cls, x: b.x - 4, y: b.y - 1, width: b.width + 8, height: b.height + 2, rx: 3 }));
-    };
+      `Line chart: net lifetime fiscal impact of the settling cohort against the elasticity of labour supply. ` +
+      `With ${state.case} assumptions it breaks even at an elasticity of ${nfe(c.breakEvenEps)}; at the previous estimates of 1.6–1.8 it is ` +
+      `${bn(net(c, 1.8))} to ${bn(net(c, 1.6))}.`);
+    const pill = t => { const b = t.getBBox(); t.before(svgEl('rect', { class: 'pill', x: b.x - 3, y: b.y - 1, width: b.width + 6, height: b.height + 2, rx: 3 })); };
     const defs = svgEl('defs');
     const clip = svgEl('clipPath', { id: 'plotClip' });
     clip.append(svgEl('rect', { x: m.left, y: m.top, width: pw, height: ph }));
     defs.append(clip); svg.append(defs);
 
+    // Previous estimates band
+    const [p0, p1] = D.published;
+    svg.append(svgEl('rect', { class: 'band', x: x(p0), y: m.top, width: x(p1) - x(p0), height: ph }));
+    const bl = svgEl('text', { class: 'band-label', x: x(p1) + 4, y: m.top + 11 });
+    bl.textContent = 'Previous estimates'; svg.append(bl);
+
     // Axes and grid
     const axis = svgEl('g', { class: 'axis' });
-    [0, 50000, 100000, 150000, 200000, 250000, 300000].forEach(v => {
+    for (let v = -10; v <= 20; v += 5) {
       axis.append(svgEl('line', { class: 'grid-line', x1: m.left, x2: m.left + pw, y1: y(v), y2: y(v) }));
-      const l = svgEl('text', { x: m.left - 6, y: y(v) + 3.5, 'text-anchor': 'end', class: 'small-text' }); l.textContent = kfmt(v); axis.append(l);
-    });
-    [0, 3, 6, 9, 12, 15].forEach(t => {
-      const l = svgEl('text', { x: x(t), y: m.top + ph + 14, 'text-anchor': 'middle', class: 'small-text' }); l.textContent = t; axis.append(l);
+      const l = svgEl('text', { x: m.left - 6, y: y(v) + 3.5, 'text-anchor': 'end', class: 'small-text' });
+      l.textContent = v === 0 ? '0' : (v < 0 ? '−£' : '+£') + Math.abs(v) + 'bn'; axis.append(l);
+    }
+    [1, 2, 3, 4].forEach(e => {
+      const l = svgEl('text', { x: x(e), y: m.top + ph + 14, 'text-anchor': 'middle', class: 'small-text' }); l.textContent = nf1.format(e); axis.append(l);
     });
     const xt = svgEl('text', { class: 'axis-title', x: m.left + pw / 2, y: height - 4, 'text-anchor': 'middle' });
-    xt.textContent = 'Years of care work'; axis.append(xt);
+    xt.textContent = '% more care workers for each 1% rise in pay';
+    axis.append(xt);
     svg.append(axis);
 
-    // Stacked areas (continuous: value at t = annual saving x PV factor)
-    const N = 120, ts = Array.from({ length: N + 1 }, (_, i) => i / N * XMAX);
+    // Zero line (saving equals the MAC's cost) and the MAC estimate without the saving
+    svg.append(svgEl('line', { class: 'zero-line', x1: m.left, x2: m.left + pw, y1: y(0), y2: y(0) }));
+    svg.append(svgEl('line', { class: 'mac-line', x1: m.left, x2: m.left + pw, y1: y(-D.mac), y2: y(-D.mac) }));
+    const ml = svgEl('text', { class: 'mac-label', x: m.left + 4, y: y(-D.mac) - 5 });
+    ml.textContent = `MAC estimate: −£${nf1.format(D.mac)}bn`; svg.append(ml); pill(ml);
+
+    // Net impact line for the selected assumptions
+    const N = 140, es = Array.from({ length: N + 1 }, (_, i) => XMIN + i / N * (XMAX - XMIN));
     const g = svgEl('g', { 'clip-path': 'url(#plotClip)' });
-    let base = ts.map(() => 0);
-    SERIES.forEach(se => {
-      if (!a[se.key]) return;
-      const top = ts.map((t, i) => base[i] + a[se.key] * pvFactor(t));
-      const d = ts.map((t, i) => `${i ? 'L' : 'M'}${x(t)},${y(top[i])}`).join('') +
-        ts.slice().reverse().map((t, i) => `L${x(t)},${y(base[N - i])}`).join('') + 'Z';
-      g.append(svgEl('path', { class: 'area ' + se.key, d }));
-      base = top;
-    });
+    g.append(svgEl('path', { class: 'case-line on', d: es.map((e, i) => `${i ? 'L' : 'M'}${x(e)},${y(net(c, e))}`).join('') }));
     svg.append(g);
 
-    // Time in care under the assumed retention
-    svg.append(svgEl('line', { class: 'stay-line', x1: x(exp), x2: x(exp), y1: m.top, y2: m.top + ph }));
-    const sl = svgEl('text', { class: 'stay-label', x: x(exp) + 5, y: m.top + 11 });
-    sl.textContent = compact ? `In care: ${nf1t.format(exp)} years` : `Time in care, assumed retention: ${nf1t.format(exp)} years`; svg.append(sl);
-    if (sl.getBBox().x + sl.getBBox().width > m.left + pw) { sl.setAttribute('x', x(exp) - 5); sl.setAttribute('text-anchor', 'end'); }
-    pill(sl, 'stay-pill');
-
-    // MAC line
-    svg.append(svgEl('line', { class: 'mac-line', x1: m.left, x2: m.left + pw, y1: y(M), y2: y(M) }));
-    const ml = svgEl('text', { class: 'mac-label', x: m.left + 4, y: y(M) - 6 });
-    ml.textContent = compact ? `MAC: ${gbp(M)}` : `MAC estimate: ${gbp(M)}`;
-    svg.append(ml);
-    pill(ml, 'be-pill');
-
-    // Break-even marker
-    if (be <= XMAX) {
-      svg.append(svgEl('line', { class: 'be-line', x1: x(be), x2: x(be), y1: y(M), y2: m.top + ph }));
-      svg.append(svgEl('circle', { class: 'be-dot', cx: x(be), cy: y(M), r: 4.5 }));
-      const bl = svgEl('text', { class: 'be-label', x: x(be) + 9, y: y(M) + 17 });
-      bl.textContent = `${compact ? 'Positive' : 'Net fiscally positive'} after ${nf1t.format(be)} years`; svg.append(bl);
-      if (bl.getBBox().x + bl.getBBox().width > m.left + pw) { bl.setAttribute('x', Math.max(x(be) - 9, m.left + bl.getBBox().width + 4)); bl.setAttribute('text-anchor', 'end'); }
-      pill(bl, 'be-pill');
-    } else {
-      const bl = svgEl('text', { class: 'be-label', x: m.left + pw - 4, y: y(M) + 17, 'text-anchor': 'end' });
-      bl.textContent = isFinite(be) ? `Not net fiscally positive within ${XMAX} years (about ${nf0.format(be)})` : 'Never net fiscally positive';
-      svg.append(bl);
-      pill(bl, 'be-pill');
+    // Break-even marker for the selected case
+    const be = c.breakEvenEps;
+    if (be >= XMIN && be <= XMAX) {
+      svg.append(svgEl('circle', { class: 'be-dot', cx: x(be), cy: y(0), r: 4.5 }));
+      const t = svgEl('text', { class: 'side-label', x: x(be) - 8, y: y(0) + 16, 'text-anchor': 'end' });
+      // Below-left of the dot, where the line is above zero; shorten, then move above-right, if it does not fit
+      t.textContent = `Net fiscally positive below ${nfe(be)}`; svg.append(t);
+      if (t.getBBox().x < m.left + 2) t.textContent = `Positive below ${nfe(be)}`;
+      if (t.getBBox().x < m.left + 2) { t.setAttribute('x', x(be) + 8); t.setAttribute('y', y(0) - 8); t.setAttribute('text-anchor', 'start'); }
+      pill(t);
     }
 
-    // Hover / focus: nearest whole year
-    cursor = svgEl('circle', { class: 'focus-dot', r: 4, visibility: 'hidden' });
-    svg.append(cursor);
-    const hit = svgEl('rect', { class: 'hit', x: m.left, y: m.top, width: pw, height: ph, tabindex: '0',
-      'aria-label': 'Savings by year: use left and right arrow keys' });
-    let kt = Math.round(Math.min(XMAX, Math.max(1, isFinite(be) ? be : 10)));
-    const at = (t, cxp, cyp) => {
-      cursor.setAttribute('cx', x(t)); cursor.setAttribute('cy', y(s * pvFactor(t))); cursor.setAttribute('visibility', 'visible');
-      showTip(t, cxp, cyp);
+    // The case's own assumption
+    const ya = net(c, c.eps);
+    svg.append(svgEl('circle', { class: 'assume-dot', cx: x(c.eps), cy: y(ya), r: 5 }));
+    const at_ = svgEl('text', { class: 'be-label', x: x(c.eps) + 9, y: y(ya) - 9 });
+    at_.textContent = `${compact ? 'Assumed' : 'Our assumption'}: ${bn(ya)}`; svg.append(at_);
+    if (at_.getBBox().x + at_.getBBox().width > m.left + pw) { at_.setAttribute('x', x(c.eps) - 9); at_.setAttribute('text-anchor', 'end'); }
+    pill(at_);
+
+    // Hover / focus: elasticity in steps of 0.05 (keys step 0.1)
+    const fl = svgEl('line', { class: 'focus-line', y1: m.top, y2: m.top + ph, visibility: 'hidden' });
+    const fd = svgEl('circle', { class: 'focus-dot', r: 4, visibility: 'hidden' });
+    focusEls = [fl, fd];
+    const snap = e => Math.round(Math.min(XMAX, Math.max(XMIN, e)) * 20) / 20;
+    let ke = 1.6;
+    const at = (e, cx, cy) => {
+      fl.setAttribute('x1', x(e)); fl.setAttribute('x2', x(e)); fd.setAttribute('cx', x(e)); fd.setAttribute('cy', y(net(c, e)));
+      focusEls.forEach(el => el.setAttribute('visibility', 'visible'));
+      showTip(e, cx, cy);
     };
-    const yearAt = clientX => { const b = svg.getBoundingClientRect(); return Math.min(XMAX, Math.max(1, Math.round((clientX - b.left - m.left) / pw * XMAX))); };
-    hit.addEventListener('pointermove', e => at(yearAt(e.clientX), e.clientX, e.clientY));
-    hit.addEventListener('pointerdown', e => at(yearAt(e.clientX), e.clientX, e.clientY));
+    const epsAt = clientX => { const b = svg.getBoundingClientRect(); return snap(XMIN + (clientX - b.left - m.left) / pw * (XMAX - XMIN)); };
+    const hit = svgEl('rect', { class: 'hit', x: m.left, y: m.top, width: pw, height: ph, tabindex: '0',
+      'aria-label': 'Net impact by elasticity: use left and right arrow keys' });
+    hit.addEventListener('pointermove', e => at(epsAt(e.clientX), e.clientX, e.clientY));
+    hit.addEventListener('pointerdown', e => at(epsAt(e.clientX), e.clientX, e.clientY));
     hit.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') hideTip(); });
-    hit.addEventListener('focus', () => { const b = svg.getBoundingClientRect(); at(kt, b.left + x(kt), b.top + m.top + 20); });
+    const keyAt = () => { const b = svg.getBoundingClientRect(); at(ke, b.left + x(ke), b.top + y(net(c, ke))); };
+    hit.addEventListener('focus', keyAt);
     hit.addEventListener('blur', hideTip);
     hit.addEventListener('keydown', e => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault(); kt = Math.min(XMAX, Math.max(1, kt + (e.key === 'ArrowRight' ? 1 : -1)));
-      const b = svg.getBoundingClientRect(); at(kt, b.left + x(kt), b.top + m.top + 20);
+      e.preventDefault(); ke = Math.round(Math.min(XMAX, Math.max(XMIN, ke + (e.key === 'ArrowRight' ? 0.1 : -0.1))) * 10) / 10; keyAt();
     });
-    svg.append(hit);
-    svg.append(cursor);   // keep the dot above the hit area
+    svg.append(fl, hit, fd);
   }
 
   /* ---- Notes ---- */
   const SOURCES = {
     mac: ['MAC (2025)', 'https://assets.publishing.service.gov.uk/media/6938108633c7ace9c4a41e42/The_Fiscal_Impact_of_Immigration_Final__1_.pdf'],
     ho: ['Home Office (2026)', 'https://www.gov.uk/government/publications/estimated-lifetime-net-fiscal-costs-for-care-workers-and-their-adult-dependants'],
+    vadean: ['Vadean et al. (2024)', 'https://ascru.nihr.ac.uk/wp-content/uploads/2025/01/Vadean-et-al-2024.pdf'],
+    alma: ['Alma Economics (2024)', 'https://www.skillsforcare.org.uk/Workforce-Strategy/resources/Recommendations-and-commitments/Economic-analysis-of-policy-recommendations.pdf'],
     dhsc: ['DHSC (2025)', 'https://assets.publishing.service.gov.uk/media/68f621191c9076042263f0a2/fair-pay-agreement-process-in-adult-social-care-impact-assessment.pdf']
   };
   function renderNotes() {
     const link = key => element('a', { text: SOURCES[key][0], attributes: { href: SOURCES[key][1], target: '_blank', rel: 'noopener' } });
+    const cc = D.cases.central;
     document.getElementById('notes').replaceChildren(
-      'Source: CGD analysis of ', link('mac'), ' and ', link('ho'), ' estimates, with ', link('dhsc'), '; the methodology note gives every formula and assumption. ',
-      'Savings are for one care worker working continuously, on the same basis as the MAC’s estimate (which includes the share of adult dependants): converted from 2025/26 to 2022/23 prices with the GDP deflator, growing 1.8% a year in real terms and discounted at 3% a year. ',
-      'Councils must meet eligible care needs, so without these workers we assume they would have had to pay more for the same care: care labour costs rise uniformly until domestic recruits fill the posts (by 15%; 9% cautious, 20% generous). ',
-      'The lower wage bill is councils’ saving on care they buy, their own services and direct payments, net of the 40% the Treasury would recover and of the tax and benefits that recruits drawn from out of work would have brought. English councils’ saving is spread over the cohort working in England (about 87%; 85–90% across the cases), assuming the rest bring similar savings to devolved care budgets. ',
-      `The result turns on the rise needed: on central assumptions, the settling cohort as a whole breaks even if replacing it needs a rise of more than ${nf1.format(D.cases.central.breakEvenUplift)}%. `,
-      'Not counted: the costs if posts went unfilled and care was rationed (to the NHS, family carers and people needing care), which are mostly not cash and would be offset in part by lower care spending. ',
-      'Time in care: we assume these workers stay in care until they settle after five years; after that, 25% a year are assumed to leave (40% cautious, 15% generous), as no data track exits after settlement. Break-even times are for continuous work, not realised balances. ',
-      'All three sets of assumptions are judgements, not estimates.');
+      'Source: CGD analysis of ', link('mac'), ' and ', link('ho'), ' estimates, with ', link('dhsc'), ', ', link('vadean'), ' and ', link('alma'), '; the methodology note gives every formula and assumption. ',
+      'Councils must meet eligible care needs, so without these workers we assume they would have had to raise care pay until domestic recruits replaced them: the more readily higher pay draws in workers, the smaller the rise needed and the saving. ',
+      'The saving is net of the 40% the Treasury would recover and of the tax and benefits recruits drawn from out of work would have brought; it uses councils’ actual care spending each year and is discounted on the same basis as the MAC’s estimate, which includes adult dependants. ',
+      'Previous UK estimates come from pay differences between individual workers, mainly capture retention and hold pay in other sectors constant, so probably overstate how readily a sector-wide rise draws in workers; sector-wide rises in Germany and Australia brought little new supply. Our central assumption is the elasticity at which a 15% rise replaces the cohort. Not counted: the costs if care were rationed instead.');
   }
 
   function render() {
     document.querySelectorAll('#caseToggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === state.case)));
-    const a = annual(), s = Object.values(a).reduce((p, v) => p + v, 0);
-    document.getElementById('panelTitle').textContent = `Saving of about ${gbp(s)} a year per care worker (2025/26 prices)`;
+    const c = D.cases[state.case];
+    const pctOf = e => nf0.format(100 * (net(c, e) + D.mac) / D.mac);
+    document.getElementById('panelTitle').textContent =
+      `Net fiscal ${net(c, c.eps) >= 0 ? 'gain' : 'cost'} of ${bnAbs(Math.abs(net(c, c.eps)))} at our assumed elasticity (${nfe(c.eps)}); the saving covers ${pctOf(D.published[1])}–${pctOf(D.published[0])}% of the MAC’s cost at previous estimates`;
     hideTip();
     draw(lastWidth || Math.max(280, Math.floor(wrap.getBoundingClientRect().width) || 600));
   }
