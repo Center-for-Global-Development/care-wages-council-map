@@ -326,10 +326,9 @@
     const link = key => element('a', { text: SOURCES[key][0], attributes: { href: SOURCES[key][1], target: '_blank', rel: 'noopener' } });
     document.getElementById('notes').replaceChildren(
       'Source: CGD analysis of ', link('sfc'), ' and its 2025 statistical appendix; ', link('ho'), '; Home Office FOI data published by the ', link('mo'), '. ',
-      'Pay is the percentage by which the median hourly rate of care and support workers at independent providers each March exceeded the National Living Wage then in force.Vacancies cover all roles and employers. ',
-      'Care visas are Health and Care Worker visas granted from abroad to care workers (main applicants) and switches into care work from a student visa; both series start in 2021, and other in-country routes are not included. ',
-      'Care posts are filled posts in all roles at councils and independent providers. *2025/26 extends the 2025 series by the changes in the 2026 report (British \u221240,000; non-EU about +65,000, \u00b115,000). Posts count jobs; visas count people. ',
-      'The 2021/22 rise in vacancies also reflected the vaccine requirement for care home staff and the post-pandemic labour market.');
+      'Note pay is calculated in March of each financial year, and the pay premium is based on the National Living Wage then in force. ',
+      '*2025/26 extends the 2025 series by the changes in the 2026 report (British \u221240,000; non-EU about +65,000, \u00b115,000). ',
+      'Note that the 2021/22 rise in vacancies also reflects pandemic-related labour dynamics.');
   }
 
   function render() {
