@@ -21,9 +21,6 @@
   .panel-header{grid-template-columns:minmax(0,1fr)}   /* key below the title: the title is a full sentence */
 
   .chart{width:100%}
-  .band{fill:var(--cgd-light-teal);opacity:.22}
-  .key i.bandkey{background:var(--cgd-light-teal);opacity:.35}
-  .band-label{fill:var(--cgd-teal-black);font-size:10px}
   .zero-line{stroke:var(--cgd-teal-black);stroke-width:1.2}
   .mac-line{stroke:var(--cgd-teal-black);stroke-width:1.4;stroke-dasharray:6 4}
   .mac-label{fill:var(--cgd-teal-black);font-size:10.5px}
@@ -55,7 +52,7 @@
   <div class="header-row">
     <div class="title-block">
       <h1 id="vizTitle">The saving on the care wage bill could exceed care workers' estimated fiscal costs</h1>
-      <p class="viz-sub">Net lifetime fiscal impact of the care workers due to settle in 2026–30, counting councils' saving from not having to raise care pay, by how readily higher pay draws in domestic workers, in present value at 2022/23 prices</p>
+      <p class="viz-sub">At our central elasticity assumption, the care worker cohort's labour saved the government £12 billion, giving a net positive lifetime fiscal contribution</p>
     </div>
     <button class="fullscreen-btn" id="fullscreenBtn" type="button" aria-label="View fullscreen" data-tip="View fullscreen">
       <svg class="icon-expand" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -76,11 +73,10 @@
 
   <section class="panel">
     <div class="panel-header">
-      <h2 class="panel-title" id="panelTitle"></h2>
+      <h2 class="panel-title" id="panelTitle">Net fiscal gain by function of assumed elasticity of domestic labour supply to wages</h2>
       <div class="key" aria-hidden="true">
         <span><i class="line"></i>Net fiscal impact, including the saving</span>
         <span><i class="dash"></i>MAC estimate of net lifetime cost</span>
-        <span><i class="bandkey"></i>Previous UK estimates</span>
       </div>
     </div>
     <div class="chart-area"><div class="chart" id="chart"></div></div>
@@ -163,19 +159,13 @@
     const c = D.cases[state.case];
     const svg = createSvg(wrap, width, height,
       `Line chart: net lifetime fiscal impact of the settling cohort against the elasticity of labour supply. ` +
-      `With ${state.case} assumptions it breaks even at an elasticity of ${nfe(c.breakEvenEps)}; at the previous estimates of 1.6–1.8 it is ` +
-      `${bn(net(c, 1.8))} to ${bn(net(c, 1.6))}.`);
+      `With ${state.case} assumptions it breaks even at an elasticity of ${nfe(c.breakEvenEps)}; at the assumed elasticity of ${nfe(c.eps)} it is ` +
+      `${bn(net(c, c.eps))}.`);
     const pill = t => { const b = t.getBBox(); t.before(svgEl('rect', { class: 'pill', x: b.x - 3, y: b.y - 1, width: b.width + 6, height: b.height + 2, rx: 3 })); };
     const defs = svgEl('defs');
     const clip = svgEl('clipPath', { id: 'plotClip' });
     clip.append(svgEl('rect', { x: m.left, y: m.top, width: pw, height: ph }));
     defs.append(clip); svg.append(defs);
-
-    // Previous estimates band
-    const [p0, p1] = D.published;
-    svg.append(svgEl('rect', { class: 'band', x: x(p0), y: m.top, width: x(p1) - x(p0), height: ph }));
-    const bl = svgEl('text', { class: 'band-label', x: x(p1) + 4, y: m.top + 11 });
-    bl.textContent = 'Previous estimates'; svg.append(bl);
 
     // Axes and grid
     const axis = svgEl('g', { class: 'axis' });
@@ -261,20 +251,15 @@
   };
   function renderNotes() {
     const link = key => element('a', { text: SOURCES[key][0], attributes: { href: SOURCES[key][1], target: '_blank', rel: 'noopener' } });
-    const cc = D.cases.central;
     document.getElementById('notes').replaceChildren(
-      'Source: CGD analysis of ', link('mac'), ' and ', link('ho'), ' estimates, with ', link('dhsc'), ', ', link('vadean'), ' and ', link('alma'), '; the methodology note gives every formula and assumption. ',
-      'Councils must meet eligible care needs, so without these workers we assume they would have had to raise care pay until domestic recruits replaced them: the more readily higher pay draws in workers, the smaller the rise needed and the saving. ',
-      'The saving is net of the 40% the Treasury would recover and of the tax and benefits recruits drawn from out of work would have brought; it uses councils’ actual care spending each year and is discounted on the same basis as the MAC’s estimate, which includes adult dependants. ',
-      'Previous UK estimates come from pay differences between individual workers, mainly capture retention and hold pay in other sectors constant, so probably overstate how readily a sector-wide rise draws in workers; sector-wide rises in Germany and Australia brought little new supply. Our central assumption is the elasticity at which a 15% rise replaces the cohort. Not counted: the costs if care were rationed instead.');
+      'Source: CGD analysis of ', link('mac'), ' and ', link('ho'), ' estimates, drawing on ', link('dhsc'), ', ', link('vadean'), ' and ', link('alma'), '. ',
+      'We assume that, as councils must meet eligible care needs, without international workers they would have had to raise care pay to attract domestic recruits. ',
+      'The fiscal saving is net of the 40% the Treasury would recover and of the tax and benefits recruits drawn from out of work would have brought; it uses councils’ actual care spending each year and is discounted on the same basis as the MAC’s estimate, which includes adult dependants. ',
+      'Note this does not include the effects of possible care rationing. For full methodology see the associated note.');
   }
 
   function render() {
     document.querySelectorAll('#caseToggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === state.case)));
-    const c = D.cases[state.case];
-    const pctOf = e => nf0.format(100 * (net(c, e) + D.mac) / D.mac);
-    document.getElementById('panelTitle').textContent =
-      `Net fiscal ${net(c, c.eps) >= 0 ? 'gain' : 'cost'} of ${bnAbs(Math.abs(net(c, c.eps)))} at our assumed elasticity (${nfe(c.eps)}); the saving covers ${pctOf(D.published[1])}–${pctOf(D.published[0])}% of the MAC’s cost at previous estimates`;
     hideTip();
     draw(lastWidth || Math.max(280, Math.floor(wrap.getBoundingClientRect().width) || 600));
   }

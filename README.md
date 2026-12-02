@@ -311,3 +311,10 @@ The ledger's cases are now ε = 1.8 (cautious: Vadean et al.'s preferred figure,
 - **Files:** the figure, `council-care-common.js`/`.css` (renamed from `figure-common.*`) and `data/council-care-data.js`. The `shared/` files were identical in both repos, so the existing copies are used.
 - **Tooltips:** blank space in a year's column shows the whole year, as before; hovering or tapping a line (12px invisible hit stroke) or an end dot now shows just that series for the year under the pointer. Labels let the pointer through. Previously a line or dot hid the tooltip.
 - **Data:** `22_council_care_series.py` now writes `council-care-data.js` to both repos.
+
+## Figure 6 update (2 Dec 2026): simpler framing
+
+- **Subtitle:** "At our central elasticity assumption, the care worker cohort's labour saved the government £12 billion, giving a net positive lifetime fiscal contribution" (central case: saving £12.1bn, net +£2.6bn at elasticity 0.87). The subtitle is fixed; it does not change with the Cautious/Generous toggle.
+- **Panel title:** now fixed text, "Net fiscal gain by function of assumed elasticity of domestic labour supply to wages"; it no longer reports the case's net figure and the share of the MAC's cost at previous estimates.
+- **Removed:** the "Previous estimates" band (1.6–1.8), its label and key entry. `published` stays in the data file but is unused by the page.
+- **Notes:** shortened to the source list, the counterfactual, how the saving is netted and discounted, and the rationing caveat; full method is left to the note.
