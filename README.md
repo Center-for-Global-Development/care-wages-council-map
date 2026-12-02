@@ -270,6 +270,8 @@ Prompted by a reviewer who couldn't find the headline and asked why pay and vaca
 - **Middle panel:** care visas only (one stacked bar a year, 0 to 120k), labelled "granted from abroad" and "switched (students only) in the UK"; the British-change bars are gone.
 - **New bottom panel:** filled posts (local authority and independent sectors, all roles) stacked British, EU and non-EU, 0 to 1.6m, with the total above each bar and the non-EU count inside when it fits. The tooltip adds posts by nationality and the yearly British change.
 - **Notes** shortened; sources no longer cite chart and table numbers (they are recorded in the data script).
+- **Pay labels** now give the gap over the NLW in per cent (the pence figure stays in the tooltip).
+- **Tooltips:** blank space in a year's column still shows the whole year; hovering or tapping a dot, a line (12px invisible hit stroke) or a bar segment shows just that series for that year. Value labels let the pointer through.
 - **Data:** `posts_by_nationality()` in `18_interactive_map_data.py`. 2018/19 to 2024/25 come from the statistical appendix 2025, table 5.7. 2025/26 is chained: the 2024/25 level plus the 2026 report's changes (British −40,000 as stated; non-EU +65,000 and EU +1,600 derived from its whole-per-cent shares and 1,460,500 filled posts). The 2026 report revised earlier levels down (about 1.43m in 2024/25), so the 2025/26 total (1.49m) is on the 2025 basis, not the 2026 report's 1.46m. If Skills for Care publishes a 2026 appendix with the revised series, switch the whole panel to it.
 - **Verification (2 Dec 2026):** no console errors; no SVG text outside the chart and no page overflow at 1000px and 375px; in-bar labels are dropped where they would overflow narrow bars.
 

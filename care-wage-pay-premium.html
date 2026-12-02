@@ -47,6 +47,10 @@
   .col .hit{fill:transparent}
   .col.active .hit,.col:focus-visible .hit{fill:rgba(11,76,91,.06)}
   .col:focus{outline:none}
+  /* Labels let the pointer through to the marks and columns beneath; lines get a wider invisible hit stroke. */
+  .val,.anno,.anno-line,.nodata,.year-label,.zero-line{pointer-events:none}
+  .line-hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
+  .mark{cursor:default}
   .year-label{fill:var(--cgd-dark-gray);font-size:10.5px}
 
   #notes{font-size:9.6px;line-height:1.3;margin-top:8px;padding-top:6px}
@@ -99,7 +103,7 @@
   const nf2 = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const kfmt = v => nf0.format(Math.round(v / 1000)) + 'k';
 
-  // Pay gap and vacancy rate share one percentage axis; pay dots are labelled in pence.
+  // Pay gap and vacancy rate share one percentage axis; both are labelled in per cent.
   const PCT = { max: 12, ticks: [0, 4, 8, 12] };
   // Care visas (people) by financial year.
   const VIS = { max: 120000, ticks: [0, 40000, 80000, 120000] };
@@ -117,7 +121,7 @@
     const row = (k, v) => grid.append(element('span', { text: k }), element('b', { text: v }));
     row('Median care worker pay', '£' + nf2.format(d.median) + ' an hour');
     row('National Living Wage', '£' + nf2.format(d.nlw) + ' an hour');
-    row('Gap', `${d.gapP}p (${nf1.format(d.gapPct)}%)`);
+    row('Gap', `${nf1.format(d.gapPct)}% (${d.gapP}p)`);
     row('Vacancy rate, all employers', nf1.format(d.vac) + '%');
     if (d.visas == null) row('Care visas', 'N/A');
     else {
@@ -132,10 +136,37 @@
     if (d.chained) out.push(element('div', { className: 'small-text', text: '*Extends the 2025 series by the changes in the 2026 report; see notes.' }));
     return out;
   }
-  function showTip(d, x, y) {
+  // Short tooltip for a single mark (a dot, a line or a bar segment).
+  function brief(title, rows, foot) {
+    const grid = element('div', { className: 'tooltip-grid' });
+    rows.forEach(([k, v]) => grid.append(element('span', { text: k }), element('b', { text: v })));
+    const out = [element('strong', { text: title }), grid];
+    if (foot) out.push(element('div', { className: 'small-text', text: foot }));
+    return out;
+  }
+  const CHAIN_NOTE = '*Extends the 2025 series by the changes in the 2026 report; see notes.';
+  const pctOf = (v, t) => nf0.format(100 * v / t) + '%';
+  const prevPosts = (i, k) => (i > 0 ? Y[i][k] - Y[i - 1][k] : null);
+  const postRows = (d, i, k, label) => {
+    const ch = k === 'postsBritish' ? d.british : prevPosts(i, k);
+    return [[label + (d.chained ? '*' : ''), r1k(d[k])], ['Share of care posts', pctOf(d[k], d.posts)]]
+      .concat(ch == null ? [] : [['Change on the year', sfmt(ch)]]);
+  };
+  const MARKS = {
+    pay: d => brief(`${d.fy}: care pay above the minimum wage`, [['Gap', `${nf1.format(d.gapPct)}% (${d.gapP}p an hour)`],
+      ['Median care worker pay, March', '£' + nf2.format(d.median)], ['National Living Wage', '£' + nf2.format(d.nlw)]]),
+    vac: d => brief(`${d.fy}: vacancy rate`, [['All roles, all employers', nf1.format(d.vac) + '%']]),
+    abroad: d => brief(`${d.fy}: care visas granted from abroad`, [['Visas', nf0.format(d.abroad)], ['Share of care visas', pctOf(d.abroad, d.visas)]]),
+    switch: d => brief(`${d.fy}: switched from a student visa in the UK`, [['Visas', nf0.format(d.switch)], ['Share of care visas', pctOf(d.switch, d.visas)]]),
+    brit: (d, i) => brief(`${d.fy}: care posts held by British workers`, postRows(d, i, 'postsBritish', 'Posts'), d.chained && CHAIN_NOTE),
+    eu: (d, i) => brief(`${d.fy}: care posts held by EU workers`, postRows(d, i, 'postsEU', 'Posts'), d.chained && CHAIN_NOTE),
+    noneu: (d, i) => brief(`${d.fy}: care posts held by non-EU workers`, postRows(d, i, 'postsNonEU', 'Posts'), d.chained && CHAIN_NOTE)
+  };
+  function showTip(d, x, y) { place(tipFor(d), x, y); }
+  function place(nodes, x, y) {
     const host = document.fullscreenElement || document.getElementById('vizRoot');
     if (tooltip.parentNode !== host) host.append(tooltip);
-    tooltip.replaceChildren(...tipFor(d));
+    tooltip.replaceChildren(...nodes);
     tooltip.hidden = false;
     const pad = 8, box = tooltip.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
     let l = x + 14, t = y + 14;
@@ -206,7 +237,27 @@
       const tx = svgEl('text', { class: 'anno', x: (x1 + x2) / 2, y: ab - 4, 'text-anchor': 'middle' }); tx.textContent = t; svg.append(tx);
     });
 
-    // Hover columns first, so lines and labels sit above them.
+    // Hover columns first, so lines and labels sit above them. Blank space in a column shows the whole year;
+    // a mark (dot, line or bar segment) shows just that series for its year.
+    const cols = [];
+    const yearAt = e => {
+      const r = svg.getBoundingClientRect();
+      return Math.max(0, Math.min(Y.length - 1, Math.floor((e.clientX - r.left - m.left) / step)));
+    };
+    function hover(el, kind, fixedI) {
+      el.classList.add('mark');
+      const on = e => {
+        const i = fixedI == null ? yearAt(e) : fixedI;
+        cols.forEach(c => c.classList.remove('active'));
+        cols[i].classList.add('active');
+        place(MARKS[kind](Y[i], i), e.clientX, e.clientY);
+      };
+      el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') on(e); });
+      el.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') on(e); });
+      el.addEventListener('pointerleave', hideTip);
+      el.addEventListener('click', on);
+      return el;
+    }
     Y.forEach((d, i) => {
       const g = svgEl('g', { class: 'col', tabindex: '0', role: 'listitem',
         'aria-label': `${d.fy}: care pay ${d.gapP}p (${nf1.format(d.gapPct)}%) above the minimum wage; vacancy rate ${nf1.format(d.vac)}%; ` +
@@ -221,32 +272,37 @@
       g.addEventListener('click', e => { const b = g.getBoundingClientRect(); on(e.clientX || b.left + b.width / 2, e.clientY || b.top + 40); });
       g.addEventListener('focus', () => { const b = g.getBoundingClientRect(); on(b.left + b.width / 2, b.top + 40); });
       g.addEventListener('blur', hideTip);
+      cols.push(g);
       svg.append(g);
     });
 
-    const line = (yy, v, cls) => svg.append(svgEl('path', { class: cls, d: Y.map((d, i) => `${i ? 'L' : 'M'}${cx(i)},${yy(v(d))}`).join('') }));
-    line(yP, d => d.gapPct, 'line-pay');
-    line(yV, d => d.vac, 'line-vac');
+    const line = (yy, v, cls, kind) => {
+      const dd = Y.map((d, i) => `${i ? 'L' : 'M'}${cx(i)},${yy(v(d))}`).join('');
+      svg.append(svgEl('path', { class: cls, d: dd }));
+      svg.append(hover(svgEl('path', { class: 'line-hit', d: dd }), kind));
+    };
+    line(yP, d => d.gapPct, 'line-pay', 'pay');
+    line(yV, d => d.vac, 'line-vac', 'vac');
     Y.forEach((d, i) => {
       // Pay sits below the vacancy rate in every year, so its label goes beneath the dot.
-      svg.append(svgEl('circle', { class: 'dot-pay', cx: cx(i), cy: yP(d.gapPct), r: 3.5 }));
-      svg.append(svgEl('circle', { class: 'dot-vac', cx: cx(i), cy: yV(d.vac), r: 3 }));
-      const lp = svgEl('text', { class: 'val pay', x: cx(i), y: yP(d.gapPct) + 15, 'text-anchor': 'middle' }); lp.textContent = d.gapP + 'p'; svg.append(lp);
+      svg.append(hover(svgEl('circle', { class: 'dot-pay', cx: cx(i), cy: yP(d.gapPct), r: 3.5 }), 'pay', i));
+      svg.append(hover(svgEl('circle', { class: 'dot-vac', cx: cx(i), cy: yV(d.vac), r: 3 }), 'vac', i));
+      const lp = svgEl('text', { class: 'val pay', x: cx(i), y: yP(d.gapPct) + 15, 'text-anchor': 'middle' }); lp.textContent = nf1.format(d.gapPct) + '%'; svg.append(lp);
       const lv = svgEl('text', { class: 'val vac', x: cx(i), y: yV(d.vac) - 7, 'text-anchor': 'middle' }); lv.textContent = nf1.format(d.vac) + '%'; svg.append(lv);
       // Visas: one stacked bar per year.
       const bw = Math.min(30, step * 0.5), bx = cx(i) - bw / 2, y0 = yB(0);
       if (d.visas == null) {
         const n = svgEl('text', { class: 'nodata', x: cx(i), y: y0 - 4, 'text-anchor': 'middle' }); n.textContent = 'N/A'; svg.append(n);
       } else {
-        svg.append(svgEl('rect', { class: 'bar abroad', x: bx, y: yB(d.abroad), width: bw, height: y0 - yB(d.abroad) }));
-        svg.append(svgEl('rect', { class: 'bar switch', x: bx, y: yB(d.visas), width: bw, height: yB(d.abroad) - yB(d.visas) }));
+        svg.append(hover(svgEl('rect', { class: 'bar abroad', x: bx, y: yB(d.abroad), width: bw, height: y0 - yB(d.abroad) }), 'abroad', i));
+        svg.append(hover(svgEl('rect', { class: 'bar switch', x: bx, y: yB(d.visas), width: bw, height: yB(d.abroad) - yB(d.visas) }), 'switch', i));
         const lb = svgEl('text', { class: 'val bar', x: cx(i), y: yB(d.visas) - 4, 'text-anchor': 'middle' }); lb.textContent = kfmt(d.visas); svg.append(lb);
       }
       // Posts: British at the base (read off the axis), then EU, then non-EU on top; total above.
       let acc = 0;
       [['postsBritish', 'brit'], ['postsEU', 'eu'], ['postsNonEU', 'noneu']].forEach(([k, cls]) => {
         const yTop = yS(acc + d[k]), yBot = yS(acc);
-        svg.append(svgEl('rect', { class: 'bar ' + cls, x: bx, y: yTop, width: bw, height: yBot - yTop }));
+        svg.append(hover(svgEl('rect', { class: 'bar ' + cls, x: bx, y: yTop, width: bw, height: yBot - yTop }), cls, i));
         if (cls === 'noneu' && yBot - yTop >= 11) {
           const li = svgEl('text', { class: 'val in', x: cx(i), y: yTop + (yBot - yTop) / 2 + 3.3, 'text-anchor': 'middle' }); li.textContent = kfmt(d[k]); svg.append(li);
           if (li.getComputedTextLength() > bw - 3) li.remove(); // too wide for a narrow bar; the tooltip still has it
@@ -270,7 +326,7 @@
     const link = key => element('a', { text: SOURCES[key][0], attributes: { href: SOURCES[key][1], target: '_blank', rel: 'noopener' } });
     document.getElementById('notes').replaceChildren(
       'Source: CGD analysis of ', link('sfc'), ' and its 2025 statistical appendix; ', link('ho'), '; Home Office FOI data published by the ', link('mo'), '. ',
-      'Pay is the median hourly rate of care and support workers at independent providers each March, above the National Living Wage then in force (labels give the gap in pence). Vacancies cover all roles and employers. ',
+      'Pay is the percentage by which the median hourly rate of care and support workers at independent providers each March exceeded the National Living Wage then in force.Vacancies cover all roles and employers. ',
       'Care visas are Health and Care Worker visas granted from abroad to care workers (main applicants) and switches into care work from a student visa; both series start in 2021, and other in-country routes are not included. ',
       'Care posts are filled posts in all roles at councils and independent providers. *2025/26 extends the 2025 series by the changes in the 2026 report (British \u221240,000; non-EU about +65,000, \u00b115,000). Posts count jobs; visas count people. ',
       'The 2021/22 rise in vacancies also reflected the vaccine requirement for care home staff and the post-pandemic labour market.');
