@@ -260,6 +260,9 @@
 
   function render() {
     document.querySelectorAll('#caseToggle button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.case === state.case)));
+    const c = D.cases[state.case], n = net(c, c.eps);
+    document.getElementById('panelTitle').textContent =
+      `Net fiscal ${n >= 0 ? 'gain' : 'cost'} of ${bnAbs(Math.abs(n))} by function of assumed elasticity (${nfe(c.eps)}) of domestic labour supply to wages`;
     hideTip();
     draw(lastWidth || Math.max(280, Math.floor(wrap.getBoundingClientRect().width) || 600));
   }
