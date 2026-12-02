@@ -2,7 +2,7 @@
 
 Six figures for CGD's note on care worker visas, settlement and council care budgets. They are numbered as in the note ("The UK's care worker visa policy", draft ILR v3), which sets the authoritative order; the earlier blog draft (v2) is superseded.
 - **Figure 1, `care-wage-workforce-map.html`:** how much each council's care workforce relies on non-EU workers, with vacancy rates.
-- **Figure 2, `care-wage-pay-premium.html`:** care pay above the minimum wage, the vacancy rate, care visas and the change in posts filled by British workers, 2018/19 to 2025/26.
+- **Figure 2, `care-wage-pay-premium.html`:** care pay above the minimum wage, the vacancy rate, care visas and care posts by nationality (British, EU, non-EU), 2018/19 to 2025/26.
 - **Figure 3, `care-wage-budget-lines.html`:** the England-wide extra cost of higher care wages compared with other council budget lines.
 - **Figure 4, `care-wage-council-map.html`:** the cost to each council, as a map.
 - **Figure 5, `care-wage-fiscal-breakeven.html`:** the settling cohort's net lifetime fiscal impact, once the care wage saving is counted, against the elasticity of labour supply (rebuilt 1 Dec 2026 for draft v4).
@@ -260,6 +260,18 @@ The wage saving is English councils' cost, so it is now spread over the cohort w
 ## Figure 2 update (10 Nov 2026): vacancies for all employers
 
 - The vacancy line is now Skills for Care's all-employer series (all roles), to match the note: 7.2, 7.1, 6.8, 10.4, 9.8, 8.3, 7.0, 6.2% (2018/19 to 2025/26). It was the independent-sector series (chart 32, ending 6.1%). Most years come from the statistical appendix 2025, table 4.14. 2021/22 and 2025/26 come from the 2026 report. Labels say "all employers", and the notes describe the source mix. Pay is still independent-sector.
+
+## Figure 2 update (2 Dec 2026): three panels, posts by nationality
+
+Prompted by a reviewer who couldn't find the headline and asked why pay and vacancies moved together, and why British posts fell in 2025/26 with so few visas.
+
+- **Title:** "International workers, not a pay premium, filled the care shortage". Panel heading "Pay, visas, and employment (financial year)".
+- **Top panel:** unchanged series, plus two bracket labels: "Shortage: both rise" (2020/21 to 2021/22) and "Visas available: both fall back" (2022/23 to 2025/26).
+- **Middle panel:** care visas only (one stacked bar a year, 0 to 120k), labelled "granted from abroad" and "switched (students only) in the UK"; the British-change bars are gone.
+- **New bottom panel:** filled posts (local authority and independent sectors, all roles) stacked British, EU and non-EU, 0 to 1.6m, with the total above each bar and the non-EU count inside when it fits. The tooltip adds posts by nationality and the yearly British change.
+- **Notes** shortened; sources no longer cite chart and table numbers (they are recorded in the data script).
+- **Data:** `posts_by_nationality()` in `18_interactive_map_data.py`. 2018/19 to 2024/25 come from the statistical appendix 2025, table 5.7. 2025/26 is chained: the 2024/25 level plus the 2026 report's changes (British −40,000 as stated; non-EU +65,000 and EU +1,600 derived from its whole-per-cent shares and 1,460,500 filled posts). The 2026 report revised earlier levels down (about 1.43m in 2024/25), so the 2025/26 total (1.49m) is on the 2025 basis, not the 2026 report's 1.46m. If Skills for Care publishes a 2026 appendix with the revised series, switch the whole panel to it.
+- **Verification (2 Dec 2026):** no console errors; no SVG text outside the chart and no page overflow at 1000px and 375px; in-bar labels are dropped where they would overflow narrow bars.
 
 ## Figure 5 rebuild (1 Dec 2026): net impact against the elasticity of labour supply
 
