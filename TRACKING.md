@@ -1,8 +1,17 @@
 # Event Tracking
 
-Six figures, each with its own `interactive_name`, numbered as in the note (ILR v3).
+Seven figures, each with its own `interactive_name`, numbered as in the note (renumbered 2 Dec 2026, when the council spending chart became Figure 1).
 
-## Figure 1: care-wages-workforce-map
+## Figure 1: council-care-spend-clients
+
+| Event | action_type | action_label | action_value | Fires on |
+|---|---|---|---|---|
+| `interactive_view` | – | – | – | First load (once) |
+| `interactive_engagement` | `view_control` | `fullscreen` | – | Fullscreen button |
+
+Not tracked: hover, tooltips, focus, scroll or resize.
+
+## Figure 2: care-wages-workforce-map
 
 | Event | action_type | action_label | action_value | Fires on |
 |---|---|---|---|---|
@@ -13,7 +22,7 @@ Six figures, each with its own `interactive_name`, numbered as in the note (ILR 
 | `interactive_engagement` | `detail_open` | `council_map_click` | `selected` or `cleared` | Click or tap on a council or circle |
 | `interactive_engagement` | `view_control` | `fullscreen` | – | Fullscreen button |
 
-## Figure 2: care-wages-pay-premium
+## Figure 3: care-wages-pay-premium
 
 | Event | action_type | action_label | action_value | Fires on |
 |---|---|---|---|---|
@@ -22,7 +31,7 @@ Six figures, each with its own `interactive_name`, numbered as in the note (ILR 
 
 Not tracked: hover, tooltips, focus, scroll or resize.
 
-## Figure 3: care-wages-budget-lines
+## Figure 4: care-wages-budget-lines
 
 | Event | action_type | action_label | action_value | Fires on |
 |---|---|---|---|---|
@@ -32,7 +41,7 @@ Not tracked: hover, tooltips, focus, scroll or resize.
 
 Not tracked: hover, tooltips, focus, scroll or resize.
 
-## Figure 4: care-wages-council-costs-map
+## Figure 5: care-wages-council-costs-map
 
 Events go to the parent page through `shared/cgd-embed.js` as `cgd_analytics` messages, with `interactive_name = care-wages-council-costs-map`.
 
@@ -54,7 +63,7 @@ Events go to the parent page through `shared/cgd-embed.js` as `cgd_analytics` me
 - Council identity: 151 values would exceed the cardinality budget, so only `selected` or `cleared` is sent.
 - Scroll and resize.
 
-## Figure 5: care-wages-fiscal-breakeven
+## Figure 6: care-wages-fiscal-breakeven
 
 | Event | action_type | action_label | action_value | Fires on |
 |---|---|---|---|---|
@@ -64,7 +73,7 @@ Events go to the parent page through `shared/cgd-embed.js` as `cgd_analytics` me
 
 Not tracked: hover, tooltips, focus, scroll or resize.
 
-## Figure 6: care-wages-settlement-timing
+## Figure 7: care-wages-settlement-timing
 
 | Event | action_type | action_label | action_value | Fires on |
 |---|---|---|---|---|

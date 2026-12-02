@@ -1,14 +1,17 @@
 # What higher care wages would cost councils: interactive figures
 
-Six figures for CGD's note on care worker visas, settlement and council care budgets. They are numbered as in the note ("The UK's care worker visa policy", draft ILR v3), which sets the authoritative order; the earlier blog draft (v2) is superseded.
-- **Figure 1, `care-wage-workforce-map.html`:** how much each council's care workforce relies on non-EU workers, with vacancy rates.
-- **Figure 2, `care-wage-pay-premium.html`:** care pay above the minimum wage, the vacancy rate, care visas and care posts by nationality (British, EU, non-EU), 2018/19 to 2025/26.
-- **Figure 3, `care-wage-budget-lines.html`:** the England-wide extra cost of higher care wages compared with other council budget lines.
-- **Figure 4, `care-wage-council-map.html`:** the cost to each council, as a map.
-- **Figure 5, `care-wage-fiscal-breakeven.html`:** the settling cohort's net lifetime fiscal impact, once the care wage saving is counted, against the elasticity of labour supply (rebuilt 1 Dec 2026 for draft v4).
-- **Figure 6, `care-wage-settlement-timing.html`:** when care and senior care workers on care visas reach five years and can apply for settlement.
+Seven figures for CGD's note on care worker visas, settlement and council care budgets. They are numbered as in the note ("The UK's care worker visa policy", draft ILR v3), which sets the authoritative order; the earlier blog draft (v2) is superseded.
+- **Figure 1, `council-care-spend-clients.html`:** council spending on adult social care after inflation against the number of people in long-term care it supports, indexed to 2014/15 (moved here from `council-care-funding` on 2 Dec 2026).
+- **Figure 2, `care-wage-workforce-map.html`:** how much each council's care workforce relies on non-EU workers, with vacancy rates.
+- **Figure 3, `care-wage-pay-premium.html`:** care pay above the minimum wage, the vacancy rate, care visas and care posts by nationality (British, EU, non-EU), 2018/19 to 2025/26.
+- **Figure 4, `care-wage-budget-lines.html`:** the England-wide extra cost of higher care wages compared with other council budget lines.
+- **Figure 5, `care-wage-council-map.html`:** the cost to each council, as a map.
+- **Figure 6, `care-wage-fiscal-breakeven.html`:** the settling cohort's net lifetime fiscal impact, once the care wage saving is counted, against the elasticity of labour supply (rebuilt 1 Dec 2026 for draft v4).
+- **Figure 7, `care-wage-settlement-timing.html`:** when care and senior care workers on care visas reach five years and can apply for settlement.
 
-All use the same shared layer; Figures 3 and 4 share the five benchmark buttons. The sections below describe the cost map first; the others have their own sections further down. All headings and change notes below use the note's numbering (renumbered 10 Nov 2026: the cost map, previously Figure 5, is now Figure 4, and the fiscal chart, previously Figure 4, is now Figure 5).
+All use the same shared layer; Figures 4 and 5 share the five benchmark buttons. The sections below describe the cost map first; the others have their own sections further down.
+
+**Renumbered 2 Dec 2026:** the council spending chart became Figure 1 and every other figure moved up by one. Headings and change notes written before that date use the old numbers: old Figure 1 (workforce map) is now 2, old 2 (pay, vacancies and visas) is now 3, old 3 (budget lines) is now 4, old 4 (cost map) is now 5, old 5 (fiscal chart) is now 6 and old 6 (settlement timing) is now 7. (An earlier renumbering on 10 Nov 2026 swapped the cost map and the fiscal chart.)
 
 ## Figure 4: council cost map
 
@@ -29,32 +32,36 @@ The figure is built for a cgdev.org iframe and follows the CGD interactive-visua
 
 ## Links (GitHub Pages)
 
-- Figure 1 (workforce map): https://center-for-global-development.github.io/care-wages-council-map/care-wage-workforce-map.html
-- Figure 2 (pay, vacancies and visas): https://center-for-global-development.github.io/care-wages-council-map/care-wage-pay-premium.html
-- Figure 3 (budget lines): https://center-for-global-development.github.io/care-wages-council-map/care-wage-budget-lines.html
-- Figure 4 (cost map): https://center-for-global-development.github.io/care-wages-council-map/care-wage-council-map.html
-- Figure 5 (net fiscal position): https://center-for-global-development.github.io/care-wages-council-map/care-wage-fiscal-breakeven.html
-- Figure 6 (settlement timing): https://center-for-global-development.github.io/care-wages-council-map/care-wage-settlement-timing.html
+- Figure 1 (council spending and people supported): https://center-for-global-development.github.io/care-wages-council-map/council-care-spend-clients.html
+- Figure 2 (workforce map): https://center-for-global-development.github.io/care-wages-council-map/care-wage-workforce-map.html
+- Figure 3 (pay, vacancies and visas): https://center-for-global-development.github.io/care-wages-council-map/care-wage-pay-premium.html
+- Figure 4 (budget lines): https://center-for-global-development.github.io/care-wages-council-map/care-wage-budget-lines.html
+- Figure 5 (cost map): https://center-for-global-development.github.io/care-wages-council-map/care-wage-council-map.html
+- Figure 6 (net fiscal position): https://center-for-global-development.github.io/care-wages-council-map/care-wage-fiscal-breakeven.html
+- Figure 7 (settlement timing): https://center-for-global-development.github.io/care-wages-council-map/care-wage-settlement-timing.html
 - Review page (all figures in iframes, as on cgdev.org): https://center-for-global-development.github.io/care-wages-council-map/preview.html
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `care-wage-workforce-map.html` | Figure 1 (`data-cgd-interactive-name="care-wages-workforce-map"`) |
+| `council-care-spend-clients.html` | Figure 1 (`data-cgd-interactive-name="council-care-spend-clients"`) |
+| `council-care-common.js`, `council-care-common.css` | Tooltip, year axis, hover columns, notes and chart classes used only by Figure 1 (were `figure-common.*` in `council-care-funding`) |
+| `data/council-care-data.js` | Generated by `scripts/22_council_care_series.py`, which writes the same file to `council-care-funding`: council spending and long-term clients. Do not edit by hand. |
+| `care-wage-workforce-map.html` | Figure 2 (`data-cgd-interactive-name="care-wages-workforce-map"`) |
 | `data/workforce-data.js` | Generated: Skills for Care workforce figures by council. Do not edit by hand. |
-| `care-wage-pay-premium.html` | Figure 2 (`data-cgd-interactive-name="care-wages-pay-premium"`) |
+| `care-wage-pay-premium.html` | Figure 3 (`data-cgd-interactive-name="care-wages-pay-premium"`) |
 | `data/pay-premium-data.js` | Generated: Skills for Care pay and vacancy series, and care visas by financial year. Do not edit by hand. |
-| `care-wage-budget-lines.html` | Figure 3 (`data-cgd-interactive-name="care-wages-budget-lines"`) |
+| `care-wage-budget-lines.html` | Figure 4 (`data-cgd-interactive-name="care-wages-budget-lines"`) |
 | `data/budget-lines-data.js` | Generated: the England cost per 1 percentage point and seven budget-line totals. Do not edit by hand. |
-| `care-wage-fiscal-breakeven.html` | Figure 5 (`data-cgd-interactive-name="care-wages-fiscal-breakeven"`) |
+| `care-wage-fiscal-breakeven.html` | Figure 6 (`data-cgd-interactive-name="care-wages-fiscal-breakeven"`) |
 | `data/fiscal-breakeven-data.js` | Generated by `scripts/21_fiscal_breakeven_data.py` from 'Fiscal ledger scenarios.xlsx': for each case, the net impact as a line in the rise in care labour costs (a + b·u, £bn) and the rise in domestic employment needed (d), plus break-even values and the MAC cost. Do not edit by hand. |
-| `care-wage-council-map.html` | Figure 4 (`data-cgd-interactive-name="care-wages-council-costs-map"`) |
+| `care-wage-council-map.html` | Figure 5 (`data-cgd-interactive-name="care-wages-council-costs-map"`) |
 | `data/care-wage-map-data.js` | Generated data: per-council cost per 1 percentage point, denominators, budget lines and SVG boundary paths. Do not edit by hand. |
 | `shared/` | Unmodified copies of the CGD shared layer (`cgd-figure.css`, `cgd-responsive.css`, `chart-core.js`, `dom.js`, `cgd-embed.js`) |
-| `care-wage-settlement-timing.html` | Figure 6 (`data-cgd-interactive-name="care-wages-settlement-timing"`) |
+| `care-wage-settlement-timing.html` | Figure 7 (`data-cgd-interactive-name="care-wages-settlement-timing"`) |
 | `data/settlement-timing-data.js` | Generated: care and senior care worker visas granted from abroad and in-country switchers, by the quarter holders reach five years. Do not edit by hand. |
-| `preview.html` | Review page that embeds all six figures and applies the height each reports. Not for publication. |
+| `preview.html` | Review page that embeds all seven figures and applies the height each reports. Not for publication. |
 | `TRACKING.md` | Analytics events |
 
 ## Regenerating the data
@@ -295,3 +302,12 @@ Rebuilt for the note's draft v4, which derives the rise in care labour costs nee
 ## Figure 5 (1 Dec 2026, later): central elasticity 0.87
 
 The ledger's cases are now ε = 1.8 (cautious: Vadean et al.'s preferred figure, treated as an optimistic upper bound that mainly reflects retention), 0.87 (central: the elasticity at which a 15% rise replaces the cohort) and 0.6 (generous), following evidence that sector-wide rises in Germany and Australia drew in little new supply. Title back to "The saving on the care wage bill could exceed care workers' estimated fiscal costs". The band is now "Previous estimates" (key: "Previous UK estimates"). A filled dot marks each case's assumed elasticity ("Our assumption: +£2.6bn" central; −£6.0bn cautious; +£15.8bn generous); the break-even label sits below-left of its dot, shortening to "Positive below …" or moving above-right where space is short. Panel title: "Net fiscal gain of £2.6bn at our assumed elasticity (0.87); the saving covers 53–62% of the MAC's cost at previous estimates". Axes now 0.5–4 and −£10bn to +£20bn. Audits clean at 320, 700 and 1200px for all three cases; no console errors.
+
+## Figure 1 added (2 Dec 2026): council spending and people supported
+
+`council-care-spend-clients.html` moved here from `~/dev/council-care-funding` (not a git repository) and is now the note's Figure 1; the other figures moved up by one.
+
+- **Chart:** council gross current spending on adult social care in 2024/25 prices, people in long-term care supported by councils, and those in care homes, each indexed to 2014/15 = 100 (to 2024/25). Method and sources as in the `council-care-funding` README.
+- **Files:** the figure, `council-care-common.js`/`.css` (renamed from `figure-common.*`) and `data/council-care-data.js`. The `shared/` files were identical in both repos, so the existing copies are used.
+- **Tooltips:** blank space in a year's column shows the whole year, as before; hovering or tapping a line (12px invisible hit stroke) or an end dot now shows just that series for the year under the pointer. Labels let the pointer through. Previously a line or dot hid the tooltip.
+- **Data:** `22_council_care_series.py` now writes `council-care-data.js` to both repos.

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-cgd-interactive-name="council-care-spend-clients">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Council care spending and the people it supports</title>
+<link rel="stylesheet" href="shared/cgd-figure.css?v=20261126a">
+<link rel="stylesheet" href="shared/cgd-responsive.css?v=20261126a">
+<link rel="stylesheet" href="council-care-common.css?v=20261202a">
+</head>
+<body>
+<main id="vizRoot" class="viz-wrapper">
+  <div class="header-row">
+    <div class="title-block">
+      <h1 id="vizTitle">Councils spend over a quarter more on adult care than a decade ago, for about as many people</h1>
+      <p class="viz-sub">Spending after inflation and people in long-term care supported by councils, 2014/15 = 100</p>
+    </div>
+    <button class="fullscreen-btn" id="fullscreenBtn" type="button" aria-label="View fullscreen" data-tip="View fullscreen">
+      <svg class="icon-expand" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="icon-compress" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">Index, 2014/15 = 100</h2>
+      <div class="key" aria-hidden="true">
+        <span><i class="line" style="background:var(--cgd-light-teal)"></i>Spending after inflation</span>
+        <span><i class="line" style="background:var(--cgd-dark-gray)"></i>People supported, all settings</span>
+        <span><i class="line" style="background:var(--cgd-blue)"></i>People supported in care homes</span>
+      </div>
+    </div>
+    <div class="chart-area"><div class="chart" id="chart"></div></div>
+  </section>
+  <div class="notes" id="notes"></div>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</main>
+
+<script src="shared/dom.js?v=20261126a"></script>
+<script src="shared/chart-core.js?v=20261126a"></script>
+<script src="data/council-care-data.js?v=20261126a"></script>
+<script src="council-care-common.js?v=20261202a"></script>
+<script>
+(() => {
+  'use strict';
+  const { svgEl } = window.CGDDom;
+  const { observeInlineSize, createSvg, measureText } = window.CGDCore;
+  const { fmt, tipBody, showTip, hideTip, yearAxis, yGrid, hoverColumns, renderNotes, wireFullscreen, SOURCES } = window.CCFig;
+
+  // 2014/15 onwards: the client count changed definition in 2014/15.
+  const Y = window.COUNCIL_CARE.years.filter(d => d.fy >= '2014/15' && d.real != null);
+  const B = Y[0];
+  if (B.fy !== '2014/15' || Y.some(d => d.clients == null || d.carehome == null)) throw new Error('Missing spending or client data');
+  const SERIES = [
+    { key: 'real', name: 'Spending after inflation', short: 'Spending', cls: 's-teal', text: 't-teal', thin: false },
+    { key: 'clients', name: 'People supported, all settings', short: 'All settings', cls: 's-gray', text: 't-gray', thin: true },
+    { key: 'carehome', name: 'People supported in care homes', short: 'Care homes', cls: 's-blue', text: 't-blue', thin: true }
+  ];
+  const idx = (d, k) => d[k] / B[k] * 100;
+  const AX = { min: 80, max: 130, ticks: [80, 90, 100, 110, 120, 130] };
+  if (Y.some(d => SERIES.some(s => idx(d, s.key) < AX.min || idx(d, s.key) > AX.max))) throw new Error('Index outside the axis');
+
+  function tip(d) {
+    const ch = k => fmt.signedPct(idx(d, k) - 100);
+    return tipBody(d.fy, [
+      ['Gross spending, 2024/25 prices', fmt.bn(d.real)],
+      ['People in long-term care', fmt.int(d.clients)],
+      ['of whom in care homes', fmt.int(d.carehome)],
+      ...(d === B ? [] : [['Spending since 2014/15', ch('real')], ['People since 2014/15', ch('clients')], ['In care homes since 2014/15', ch('carehome')]])
+    ]);
+  }
+  // Tooltip for one series (a line or its end dot) in one year; blank space in a column still shows the whole year.
+  const VALUE = { real: d => fmt.bn(d.real) + ' (2024/25 prices)', clients: d => fmt.int(d.clients), carehome: d => fmt.int(d.carehome) };
+  function seriesTip(s, d) {
+    return tipBody(`${d.fy}: ${s.name.toLowerCase()}`, [
+      [{ real: 'Gross spending', clients: 'People in long-term care', carehome: 'People in care homes' }[s.key], VALUE[s.key](d)],
+      ['Index, 2014/15 = 100', String(Math.round(idx(d, s.key)))],
+      ...(d === B ? [] : [['Change since 2014/15', fmt.signedPct(idx(d, s.key) - 100)]])
+    ]);
+  }
+
+  const wrap = document.getElementById('chart');
+  let lastWidth = 0;
+  function draw(width) {
+    lastWidth = width;
+    const compact = width < 520;
+    const endW = compact ? 34 : Math.max(...SERIES.map(s => measureText(s.short + ' 000', { fontSize: 10.5, fontWeight: 700 }))) + 8;
+    const m = { top: 10, right: endW, bottom: 22, left: 30 };
+    const plotH = compact ? 210 : 250;
+    const height = m.top + plotH + m.bottom;
+    const step = (width - m.left - m.right) / Y.length;
+    const cx = i => m.left + (i + 0.5) * step;
+    const yy = v => m.top + (AX.max - v) / (AX.max - AX.min) * plotH;
+    const svg = createSvg(wrap, width, height, 'Line chart: council spending on adult social care after inflation, and the number of people in long-term care it supports, indexed to 2014/15');
+
+    yGrid(svg, AX.ticks, yy, m.left, width - m.right, t => String(t));
+    svg.append(svgEl('line', { class: 'base-line', x1: m.left, x2: width - m.right, y1: yy(100), y2: yy(100) }));
+    hoverColumns(svg, Y, {
+      x0: m.left, step, top: m.top, height: plotH,
+      aria: d => `${d.fy}: spending ${fmt.bn(d.real)} in 2024/25 prices; ${fmt.int(d.clients)} people in long-term care, ${fmt.int(d.carehome)} in care homes`,
+      content: tip
+    });
+
+    // Marks drawn over the hover columns carry their own tooltip: the series under the pointer, for that year.
+    const cols = [...svg.querySelectorAll('.col')];
+    const yearAt = e => Math.max(0, Math.min(Y.length - 1, Math.floor((e.clientX - svg.getBoundingClientRect().left - m.left) / step)));
+    function hover(el, s, fixedI) {
+      const on = e => {
+        const i = fixedI == null ? yearAt(e) : fixedI;
+        cols.forEach(c => c.classList.remove('active'));
+        cols[i].classList.add('active');
+        showTip(seriesTip(s, Y[i]), e.clientX, e.clientY);
+      };
+      el.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') on(e); });
+      el.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') on(e); });
+      el.addEventListener('pointerleave', hideTip);
+      el.addEventListener('click', on);
+      return el;
+    }
+    const ends = SERIES.map(s => {
+      const dd = Y.map((d, i) => `${i ? 'L' : 'M'}${cx(i)},${yy(idx(d, s.key))}`).join('');
+      svg.append(svgEl('path', { class: `line ${s.thin ? 'thin ' : ''}${s.cls}`, d: dd }));
+      svg.append(hover(svgEl('path', { class: 'line-hit', d: dd }), s));
+      const L = Y.length - 1, v = idx(Y[L], s.key);
+      svg.append(hover(svgEl('circle', { class: s.cls, cx: cx(L), cy: yy(v), r: 3.5 }), s, L));
+      return { s, v, y: yy(v) };
+    });
+    // End labels: value (and series name when wide), nudged apart so none overlap.
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+    ends.forEach(e => {
+      const t = svgEl('text', { class: `end-label ${e.s.text}`, x: cx(Y.length - 1) + 7, y: e.y + 3.5 });
+      t.textContent = Math.round(e.v) + (compact ? '' : ' ');
+      if (!compact) { const sp = svgEl('tspan', { class: 'plain' }); sp.textContent = e.s.short; t.append(sp); }
+      svg.append(t);
+    });
+    yearAxis(svg, Y.map(d => d.fy), cx, height - 6, step);
+  }
+
+  renderNotes([
+    'Source: CGD analysis of the ', ['DHSC Adult Social Care Finance Report, England: 2024 to 2025', SOURCES.fin[1]],
+    ', the ', ['DHSC Adult Social Care Activity Report, England: 2024 to 2025', SOURCES.act[1]],
+    ' and the ', ['NHS England Adult Social Care Activity and Finance Report (2024)', SOURCES.ascfr[1]], '. ',
+    'Spending is councils’ gross current expenditure on adult social care in 2024/25 prices (before deducting charges paid by clients). ',
+    '‘People supported’ are adults receiving long-term care supported or arranged by councils (as of March in each year; 2014/15 is the earliest year for which we have this data).'
+  ]);
+
+  function render() { hideTip(); draw(lastWidth || Math.max(280, Math.floor(wrap.getBoundingClientRect().width) || 600)); }
+  wireFullscreen();
+  render();
+  observeInlineSize(wrap, w => draw(w));
+  window.CGD_READY = true;
+})();
+</script>
+<script src="shared/cgd-embed.js?v=20261126a"></script>
+</body>
+</html>

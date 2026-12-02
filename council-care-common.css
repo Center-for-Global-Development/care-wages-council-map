@@ -1,0 +1,42 @@
+/* Chart classes for council-care-spend-clients.html (Figure 1), matching the care-wages figures
+   (care-wage-pay-premium.html, care-wage-budget-lines.html). Load after shared/cgd-figure.css
+   and shared/cgd-responsive.css. */
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.2px;color:var(--cgd-dark-gray);align-items:center;justify-content:flex-end}
+.key span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.key i{display:inline-block;width:14px;height:9px;border-radius:2px}
+.key i.line{height:3px;border-radius:1px}
+.panel-title{white-space:normal}
+.chart{width:100%}
+
+.year-label{fill:var(--cgd-dark-gray);font-size:10.5px}
+.base-line{stroke:var(--cgd-teal-black);stroke-width:1}
+.col .hit{fill:transparent}
+.col.active .hit,.col:focus-visible .hit{fill:rgba(11,76,91,.06)}
+.col:focus{outline:none}
+/* Labels let the pointer through to the marks and columns beneath; lines get a wider invisible hit stroke. */
+.val,.end-label,.year-label,.base-line{pointer-events:none}
+.line-hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke}
+
+.val{font-size:10px;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.end-label{font-size:10.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.end-label tspan.plain{font-weight:400;fill:var(--cgd-dark-gray)}
+.in-label{font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
+.row-year{fill:var(--cgd-teal-black);font-size:11px;font-weight:600}
+
+/* Series colours. Text versions are darkened where the fill colour is below 4.5:1 on white. */
+.s-teal{stroke:var(--cgd-light-teal);fill:var(--cgd-light-teal)}
+.s-gray{stroke:var(--cgd-dark-gray);fill:var(--cgd-dark-gray)}
+.s-blue{stroke:var(--cgd-blue);fill:var(--cgd-blue)}
+.t-teal{fill:var(--cgd-light-teal)}
+.t-gray{fill:var(--cgd-dark-gray)}
+.t-blue{fill:#1F6E83}          /* CGD blue darkened for text: 5.6:1 on white */
+.line{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.line.thin{stroke-width:2}
+
+#notes{font-size:9.6px;line-height:1.3;margin-top:8px;padding-top:6px}
+#notes a{color:var(--cgd-teal);text-decoration:underline;text-underline-offset:1px}
+
+@media (max-width:640px){
+  .panel-header{grid-template-columns:minmax(0,1fr)}
+  .key{justify-content:flex-start}
+}
